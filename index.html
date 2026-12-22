@@ -237,8 +237,8 @@ header{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;justify-co
 .lb figcaption{font-family:Caveat,cursive;font-size:22px;opacity:.85}
 .lb .lb-x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;color:#fff;background:rgba(255,255,255,.12)}
 @media (orientation:portrait) and (max-width:700px){
-  .lb-fig,.lb.show .lb-fig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
-  .lb img{width:min(86dvh,1200px)}
+  .lb-fig,.lb.show .lb-fig{position:static;transform:none}
+  .lb img{width:min(94vw,1200px)}
   .lb figcaption{display:none}
 }
 @media (max-width:420px){.row{flex-wrap:wrap}}
@@ -326,11 +326,11 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 @keyframes openPulse{0%,100%{box-shadow:0 26px 55px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12),0 0 0 0 rgba(242,195,107,.5)}
   50%{box-shadow:0 26px 55px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12),0 0 26px 6px rgba(242,195,107,.35)}}
 .openSecond{position:relative;z-index:2}
+.openActions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px}
 @media (orientation:portrait) and (max-width:700px){
-  .openIn{position:relative;width:100%;height:100%;display:grid;place-items:center;justify-content:center}
-  .openTicket{width:min(62dvh,1080px);transform:rotate(90deg);animation:none}
-  .openK{position:absolute;left:0;right:0;top:0}
-  .openSecond{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+  #openView{padding:calc(64px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom))}
+  .openIn{width:100%;gap:16px}
+  .openTicket{width:min(95vw,1080px);transform:none;animation:none}
 }
 @media (prefers-reduced-motion:reduce){.openTicket{animation:none}}
 /* ---------- apertura e regalo ---------- */
@@ -410,7 +410,11 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
       <div class="openTicket" aria-label="Il biglietto originale">
         <img data-ticket src="" alt="Il biglietto originale: Geolier, Napoli è casa tua, Stadio Maradona, giovedì 10 giugno 2027 alle 21:00, curva A superiore A22, fila 21, posto 10">
       </div>
-      <button class="glass btn openSecond" id="openSecond" type="button">Vai al secondo biglietto</button>
+      <div class="openActions">
+        <button class="glass icon" data-act="save" type="button" aria-label="Scarica il biglietto" title="Scarica il biglietto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+        <button class="glass icon" data-act="share" type="button" aria-label="Condividi il biglietto" title="Condividi il biglietto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>
+        <button class="glass btn openSecond" id="openSecond" type="button">Vai al secondo biglietto</button>
+      </div>
     </div>
   </main>
 
@@ -502,10 +506,6 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
     <p class="k">Prima di tutto, un piccolo gioco</p>
     <h2>Cruciverba natalizio</h2>
     <div class="clue" id="cwClue" aria-live="polite">Tocca una casella o una definizione per iniziare.</div>
-    <div class="cwdone" id="cwDone" hidden>
-      <p class="s">Bravissima!</p>
-      <button class="glass btn gold" id="cwGo">Apri il regalo</button>
-    </div>
     <div class="cw" id="cw" role="grid" aria-label="Cruciverba"></div>
     <div class="acts"><button class="glass btn" id="cwHint">Aiutino</button></div>
     <div class="clues" id="cwClues"></div>
@@ -881,6 +881,9 @@ function cwNextWord(){
   const w = CWW.find(x => !x.done && x !== cwW && cwAvail(x)); if (!w) return;
   cwW = w; const i = w.cells.findIndex(x => !x.inp.value); cwI = i < 0 ? 0 : i; w.cells[cwI].inp.focus(); cwPaint();
 }
+function openGiftAfterCrossword(){
+  setTimeout(() => { startMusic(); showView('openView'); }, 900);
+}
 function cwCheck(silent){
   let fresh = false;
   CWW.forEach(w => {
@@ -893,8 +896,8 @@ function cwCheck(silent){
   if (!cwSolved && CWW.every(w => w.done)){
     cwSolved = true; if (!silent && document.activeElement) document.activeElement.blur();
     Object.values(CWC).forEach(x => x.el.classList.remove('hl', 'on'));
-    cwClue.hidden = true; $('#cwDone').hidden = false; $('#cwHint').hidden = true;
-    if (!silent){ popConfetti(); sfx.chime(); xs3.scrollTo({top:0, behavior:'smooth'}); setTimeout(() => $('#cwGo').focus({preventScroll:true}), 500); }
+    cwClue.hidden = true; $('#cwHint').hidden = true;
+    if (!silent){ popConfetti(); sfx.chime(); openGiftAfterCrossword(); }
   }
   cwPaint(); cwSave();
 }
@@ -922,8 +925,8 @@ function autoSolveCW(){
   cwCheck(true); cwCheck(true);
   Object.values(CWC).forEach(x => x.el.classList.remove('hl', 'on'));
   sfx.chime(); popConfetti();
-  xs3.scrollTo({ top: 0, behavior: 'smooth' });
   toast('Cruciverba compilato!');
+  if (cwSolved) openGiftAfterCrossword();
 }
 $('#cwHint').addEventListener('click', () => {
   audioInit(); const w = (cwW && !cwW.done && cwAvail(cwW)) ? cwW : CWW.find(x => !x.done && cwAvail(x)); if (!w) return;
@@ -931,10 +934,6 @@ $('#cwHint').addEventListener('click', () => {
   cwW = w; x.inp.value = x.ch; cwI = w.cells.indexOf(x); sfx.tick(); cwCheck();
 });
 const xs3 = $('#xs3');
-$('#cwGo').addEventListener('click', () => {
-  sfx.tick(); startMusic();
-  showView('openView');
-});
 $('#openSecond').addEventListener('click', e => {
   e.stopPropagation();
   sfx.tick();
@@ -1214,7 +1213,7 @@ try {
   if (saved && saved.nome && saved.cognome && saved.dataNascita) personalizzaBiglietto(saved);
 } catch (_){}
 try { history.replaceState({ view: null }, '', location.href); } catch (_){}
-showView(null, true);
+if (cwSolved) showView('openView'); else showView(null, true);
 layout(); addEventListener('resize', layout);
 snowLayout(); addEventListener('resize', snowLayout);
 let last = performance.now(); const t0 = last;
