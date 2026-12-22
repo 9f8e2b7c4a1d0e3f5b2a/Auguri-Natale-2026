@@ -338,9 +338,9 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 #xs3 h2{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 /* La finestra chiusa non deve intercettare i tocchi sui comandi sottostanti. */
 .lb:not(.show),.lb:not(.show) *{pointer-events:none;visibility:hidden}
-#cwCluesToggle{display:none}
+#xs3{padding-top:calc(48px + env(safe-area-inset-top))}
 @media (max-width:700px){
-  #xs3{padding:calc(58px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));gap:6px;align-content:start}
+  #xs3{padding:calc(42px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));gap:6px;align-content:start}
   #xs3 h2{font-size:clamp(25px,6.6vw,36px)}
   #xs3 .k{font-size:12px}
   #xs3 .s{font-size:clamp(17px,4.7vw,22px);line-height:1.15}
@@ -349,11 +349,9 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
   #xs3 .cell .n{font-size:7px;left:2px;top:1px}
   #xs3 .cell input{font-size:16px}
   #xs3 .btn{min-height:38px}
-  #cwCluesToggle{display:inline-flex}
-  #cwCluesToggle[aria-expanded="false"] + .clues{display:none}
 }
 @media (max-width:700px) and (max-height:560px){
-  #xs3{padding-top:calc(48px + env(safe-area-inset-top));gap:4px}
+  #xs3{padding-top:calc(36px + env(safe-area-inset-top));gap:4px}
   #xs3 .k{display:none}
   #xs3 .cw{--cs:min(8.8vw,3.5dvh,30px)}
 }
@@ -502,8 +500,7 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
   <!-- cruciverba -->
   <div class="xm xs" id="xs3">
     <p class="k">Prima di tutto, un piccolo gioco</p>
-    <h2>Il cruciverba di Natale</h2>
-    <p class="s">Completalo per sbloccare il tuo biglietto. Le domande sono facili facili e alla fine c'è una parola in rosso.</p>
+    <h2>Cruciverba natalizio</h2>
     <div class="clue" id="cwClue" aria-live="polite">Tocca una casella o una definizione per iniziare.</div>
     <div class="cwdone" id="cwDone" hidden>
       <p class="s">Bravissima!</p>
@@ -511,7 +508,6 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
     </div>
     <div class="cw" id="cw" role="grid" aria-label="Cruciverba"></div>
     <div class="acts"><button class="glass btn" id="cwHint">Aiutino</button></div>
-    <button class="glass btn" id="cwCluesToggle" type="button" aria-expanded="false" aria-controls="cwClues">Mostra le definizioni</button>
     <div class="clues" id="cwClues"></div>
   </div>
 </div>
@@ -845,12 +841,6 @@ for (let r = 0; r < 10; r++) for (let c = 0; c < 8; c++){
   });
 }
 const cluesEl = $('#cwClues');
-const cluesToggle = $('#cwCluesToggle');
-cluesToggle.addEventListener('click', () => {
-  const expanded = cluesToggle.getAttribute('aria-expanded') !== 'true';
-  cluesToggle.setAttribute('aria-expanded', String(expanded));
-  cluesToggle.textContent = expanded ? 'Nascondi le definizioni' : 'Mostra le definizioni';
-});
 [['o', 'Orizzontali'], ['v', 'Verticali']].forEach(([d, t]) => {
   const box = document.createElement('div'), h = document.createElement('h3'); h.textContent = t; box.appendChild(h);
   CWW.filter(w => w.d === d && !w.red).forEach(w => {
