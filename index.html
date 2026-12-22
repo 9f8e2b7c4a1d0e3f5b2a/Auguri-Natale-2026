@@ -432,22 +432,17 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
           </aside>
         </div>
       </section>
-      <section class="gallery" id="gallery" hidden aria-label="I tuoi due biglietti">
-        <h2>I tuoi biglietti</h2>
-        <div class="tkGrid">
-          <article class="tkCard">
-            <img data-ticket src="" alt="Il biglietto originale intestato a te">
-            <h3>Biglietto originale</h3>
-          </article>
-          <article class="tkCard">
-            <img id="secondImg" src="" alt="Il secondo biglietto intestato a te">
-            <h3>Secondo biglietto</h3>
-          </article>
+      <section class="gallery" id="gallery" hidden aria-label="Il tuo biglietto personalizzato">
+        <h2>Il tuo biglietto</h2>
+        <div class="openTicket"><img id="secondImg" alt="Copia del biglietto con i tuoi dati"></div>
+        <div class="openActions">
+          <button class="glass icon" id="savePersonal" type="button" aria-label="Scarica il tuo biglietto" title="Scarica il tuo biglietto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+          <button class="glass icon" id="sharePersonal" type="button" aria-label="Condividi il tuo biglietto" title="Condividi il tuo biglietto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>
         </div>
       </section>
-      <p class="fine">Ricordo digitale, non valido come titolo d'ingresso.</p>
     </div>
   </div>
+  <p class="fine">Ricordo digitale, non valido come titolo d'ingresso.</p>
   </main>
 
 </div>
@@ -902,7 +897,7 @@ const xs3 = $('#xs3');
 /* ================= secondo biglietto ================= */
 const ticketForm = $('#ticketForm'), fNome = $('#fNome'), fCognome = $('#fCognome'), fData = $('#fData');
 const stMsg = $('#stMsg'), stSubmit = $('#stSubmit'), stEdit = $('#stEdit'), stName = $('#stName');
-let sending = false;
+let sending = false, submittedData = null;
 function dataIT(iso){ const p = String(iso).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso; }
 function setMsg(text, cls){ stMsg.textContent = text; stMsg.className = 'st-msg' + (cls ? ' ' + cls : ''); }
 function markBad(inp, bad){ inp.classList.toggle('bad', bad); return !bad; }
@@ -931,17 +926,17 @@ ticketForm.addEventListener('submit', async e => {
   }
   sending = true; stSubmit.disabled = true; stSubmit.textContent = 'Invio in corso...'; setMsg('Sto inviando i tuoi dati...', '');
   try {
-    const res = await fetch(SHEETS_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(dati), redirect:'follow'});
-    const out = await res.json().catch(() => null);
-    if (!res.ok || !out || !out.ok) throw new Error((out && out.errore) || 'Errore');
-    stName.textContent = dati.nome + ' ' + dati.cognome;
-    setMsg('Fatto! Il biglietto è intestato a ' + dati.nome + ' ' + dati.cognome + ' (' + dataIT(dati.dataNascita) + ').', 'ok');
-    lockForm(true); sfx.chime(); toast('Dati inviati. Grazie!');
+    if (JSON.stringify(submittedData) !== JSON.stringify(dati)){
+      const res = await fetch(SHEETS_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(dati), redirect:'follow'});
+      const out = await res.json().catch(() => null);
+      if (!res.ok || !out || !out.ok) throw new Error((out && out.errore) || 'Errore');
+      submittedData = dati;
+    }
     try { localStorage.setItem('bigliettoPers', JSON.stringify(dati)); } catch (_){}
-    personalizzaBiglietto(dati).then(() => {
-      const g = $('#gallery');
-      if (g && !g.hidden) setTimeout(() => g.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
-    });
+    try { await personalizzaBiglietto(dati); }
+    catch (_){ setMsg('Dati inviati. Non riesco a creare il biglietto, riprova.', 'err'); return; }
+    sfx.chime(); toast('Il tuo biglietto è pronto!');
+    $('#gallery').scrollIntoView({behavior:'smooth', block:'start'});
   } catch (err){
     setMsg('Non sono riuscito a inviare i dati. Controlla la connessione e riprova.', 'err'); sfx.tick();
   } finally {
@@ -990,6 +985,7 @@ addEventListener('popstate', e => { renderView((e.state && e.state.view) || null
 /* ================= biglietto originale ================= */
 const baseTicket = new Image(); baseTicket.src = TICKET;
 let ticketURL = TICKET, ticketBlobP = fetch(TICKET).then(r => r.blob()).catch(() => null);
+let personalURL = '', personalBlob = null;
 const TC = '"Roboto Condensed","Arial Narrow",Arial,sans-serif';
 function fitFont(ctx, text, maxW, size, weight){
   let s = size; ctx.font = weight + ' ' + s + 'px ' + TC;
@@ -1026,92 +1022,22 @@ function disegnaBiglietto(nome, cognome, dobIT){
         ctx.fillText('Data di nascita: ' + dobIT, 189 * k, 494 * k);
         cv.toBlob(blob => {
           if (!blob){ reject(new Error('canvas')); return; }
-          const old = ticketURL;
-          ticketURL = URL.createObjectURL(blob);
-          ticketBlobP = Promise.resolve(blob);
-          document.querySelectorAll('img[data-ticket]').forEach(i => { i.src = ticketURL; });
+          const old = personalURL;
+          personalURL = URL.createObjectURL(blob);
+          personalBlob = blob;
+          $('#secondImg').src = personalURL;
           if (old && old.indexOf('blob:') === 0){ try { URL.revokeObjectURL(old); } catch (_){} }
-          resolve(ticketURL);
+          resolve(personalURL);
         }, 'image/jpeg', .92);
       } catch (err){ reject(err); }
     };
     if (baseTicket.complete && baseTicket.naturalWidth) draw(); else { baseTicket.onload = draw; baseTicket.onerror = reject; }
   });
 }
-let pers = null, secondImgURL = '';
-function fitFontF(ctx, text, maxW, size, font){
-  let s = size; ctx.font = font(s);
-  while (s > 12 && ctx.measureText(text).width > maxW){ s -= 1; ctx.font = font(s); }
-}
-function disegnaSecondo(dati){
-  return new Promise(async (resolve, reject) => {
-    try {
-      await Promise.all([
-        '500 26px "Oswald"', '700 86px "Oswald"', '400 34px "Oswald"', '500 42px "Oswald"',
-        'italic 600 72px "Playfair Display"', 'italic 700 58px "Playfair Display"',
-        '600 20px "Inter"'
-      ].map(f => document.fonts.load(f).catch(() => {})));
-      const W = 1600, H = 680, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-      const ctx = cv.getContext('2d'), OS = '"Oswald","Arial Narrow",sans-serif', PF = '"Playfair Display",Georgia,serif', IN = 'Inter,system-ui,sans-serif';
-      const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#fdf8f4'); bg.addColorStop(.55, '#f7ede6'); bg.addColorStop(1, '#eee0d6');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-      const band = ctx.createLinearGradient(0, 0, W, 0); band.addColorStop(0, '#0a1a3a'); band.addColorStop(.6, '#13316b'); band.addColorStop(1, '#0c2350');
-      ctx.fillStyle = band; ctx.fillRect(0, 0, W, 70);
-      ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic'; ctx.font = '500 26px ' + OS;
-      ctx.textAlign = 'left'; ctx.fillText('SECONDO BIGLIETTO', 50, 45);
-      ctx.textAlign = 'right'; ctx.globalAlpha = .88; ctx.fillText('NAPOLI · 10.06.2027', W - 42, 45); ctx.globalAlpha = 1;
-      ctx.strokeStyle = 'rgba(23,58,115,.28)'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]);
-      ctx.beginPath(); ctx.moveTo(1010, 92); ctx.lineTo(1010, H - 26); ctx.stroke(); ctx.setLineDash([]);
-      const full = dati ? (dati.nome + ' ' + dati.cognome).trim() : 'Il tuo nome sul biglietto';
-      const dob = dati ? dataIT(dati.dataNascita) : '—';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#173a73'; ctx.font = '500 28px ' + OS; ctx.fillText('GEOLIER · NAPOLI È CASA TUA', 50, 140);
-      ctx.fillStyle = '#0f2a5a';
-      fitFontF(ctx, full, 900, 72, s => 'italic 600 ' + s + 'px ' + PF);
-      ctx.fillText(full, 50, 240);
-      ctx.fillStyle = '#35405a'; ctx.font = '400 34px ' + OS;
-      ctx.fillText('giovedì 10 giugno 2027 · ore 21:00', 50, 310);
-      ctx.fillText('Stadio Maradona, Napoli', 50, 356);
-      ctx.strokeStyle = 'rgba(23,58,115,.22)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(50, 396); ctx.lineTo(950, 396); ctx.stroke();
-      ctx.fillStyle = '#173a73'; ctx.font = '600 20px ' + IN;
-      ctx.fillText('NOME E COGNOME', 50, 452);
-      ctx.fillStyle = '#141316'; fitFontF(ctx, full, 880, 42, s => '500 ' + s + 'px ' + OS); ctx.fillText(full, 50, 502);
-      ctx.fillStyle = '#173a73'; ctx.font = '600 20px ' + IN; ctx.fillText('DATA DI NASCITA', 50, 562);
-      ctx.fillStyle = '#141316'; fitFontF(ctx, dob, 500, 42, s => '500 ' + s + 'px ' + OS); ctx.fillText(dob, 50, 612);
-      ctx.save();
-      const px = 1046, py = 104, pw = 520, ph = H - 140, r = 22;
-      ctx.beginPath(); ctx.moveTo(px + r, py); ctx.arcTo(px + pw, py, px + pw, py + ph, r); ctx.arcTo(px + pw, py + ph, px, py + ph, r); ctx.arcTo(px, py + ph, px, py, r); ctx.arcTo(px, py, px + pw, py, r); ctx.closePath(); ctx.clip();
-      const pg = ctx.createLinearGradient(px, py, px + pw * .4, py + ph); pg.addColorStop(0, '#5eabf1'); pg.addColorStop(.5, '#2f7ad6'); pg.addColorStop(1, '#1a54aa');
-      ctx.fillStyle = pg; ctx.fillRect(px, py, pw, ph);
-      const rgl = ctx.createRadialGradient(px + pw / 2, py + ph, 20, px + pw / 2, py + ph, 420); rgl.addColorStop(0, 'rgba(255,255,255,.35)'); rgl.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = rgl; ctx.fillRect(px, py, pw, ph);
-      ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(10,32,74,.35)'; ctx.font = '700 86px ' + OS; ctx.fillText('GEOLIER', px + pw / 2 + 3, 303);
-      ctx.fillStyle = '#fff'; ctx.fillText('GEOLIER', px + pw / 2, 300);
-      ctx.font = 'italic 700 58px ' + PF; ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.fillStyle = 'rgba(255,255,255,.10)';
-      ctx.strokeText('NAPOLI È', px + pw / 2, 392); ctx.fillText('NAPOLI È', px + pw / 2, 392);
-      ctx.strokeText('CASA TUA', px + pw / 2, 458); ctx.fillText('CASA TUA', px + pw / 2, 458);
-      ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.font = '500 26px ' + OS;
-      ctx.fillText('giovedì 10 giugno 2027', px + pw / 2, 560);
-      ctx.fillText('Stadio Maradona', px + pw / 2, 596);
-      ctx.restore();
-      cv.toBlob(blob => {
-        if (!blob){ reject(new Error('canvas')); return; }
-        const old = secondImgURL;
-        secondImgURL = URL.createObjectURL(blob);
-        const img = $('#secondImg'); if (img) img.src = secondImgURL;
-        if (old && old.indexOf('blob:') === 0){ try { URL.revokeObjectURL(old); } catch (_){} }
-        resolve(blob);
-      }, 'image/jpeg', .92);
-    } catch (err){ reject(err); }
-  });
-}
 async function personalizzaBiglietto(dati){
-  pers = dati;
-  try { await document.fonts.load('400 37px "Roboto Condensed"'); await document.fonts.load('400 20px "Roboto Condensed"'); } catch (_){}
-  try { await disegnaBiglietto(dati.nome, dati.cognome, dataIT(dati.dataNascita)); } catch (_){}
-  try { await disegnaSecondo(dati); } catch (_){}
-  const g = $('#gallery'); if (g) g.hidden = false;
+  await disegnaBiglietto(dati.nome, dati.cognome, dataIT(dati.dataNascita));
+  $('#giftView').hidden = true;
+  $('#gallery').hidden = false;
 }
 const orig = $('#orig'); let origFocus = null;
 function openOrig(){ audioInit(); sfx.rustle(); origFocus = document.activeElement; orig.classList.add('show'); orig.setAttribute('aria-hidden', 'false'); setTimeout(() => $('#origClose').focus({preventScroll:true}), 80); }
@@ -1161,11 +1087,25 @@ document.querySelectorAll('[data-act]').forEach(bt => bt.addEventListener('click
   e.stopPropagation(); startMusic();
   if (bt.dataset.act === 'save') saveTicket(); else shareTicket();
 }));
+const personalFile = 'biglietto-personalizzato.jpg';
+$('#savePersonal').addEventListener('click', () => scaricaFile(personalBlob, personalFile));
+$('#sharePersonal').addEventListener('click', async () => {
+  if (!personalBlob) return;
+  if (navigator.share){
+    try {
+      const file = new File([personalBlob], personalFile, {type:'image/jpeg'});
+      if (!navigator.canShare || navigator.canShare({files:[file]})){
+        await navigator.share({files:[file], title:'Il mio regalo di Natale'}); return;
+      }
+    } catch (e){ if (e && e.name === 'AbortError') return; }
+  }
+  await scaricaFile(personalBlob, personalFile);
+});
 
 /* ================= avvio ================= */
 try {
   const saved = JSON.parse(localStorage.getItem('bigliettoPers') || 'null');
-  if (saved && saved.nome && saved.cognome && saved.dataNascita) personalizzaBiglietto(saved);
+  if (saved && saved.nome && saved.cognome && saved.dataNascita) personalizzaBiglietto(saved).catch(() => {});
 } catch (_){}
 try { history.replaceState({ view: null }, '', location.href); } catch (_){}
 if (cwSolved) showView('openView'); else showView(null, true);
