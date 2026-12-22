@@ -313,7 +313,7 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
   opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
 #openView.in{opacity:1;transform:none}
 .openIn{display:grid;justify-items:center;gap:14px;text-align:center}
-.openK{font:600 13px Inter,system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+.openK{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(24px,3.6vw,32px);color:#fff}
 .openTicket{border:0;background:none;padding:0;display:block;border-radius:12px;
   width:min(94vw,1080px,calc(76dvh * 2.48));box-shadow:0 26px 55px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12);
   transition:transform .25s ease,box-shadow .25s ease;animation:openPulse 2.4s ease-in-out infinite}
@@ -393,7 +393,7 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
   <!-- ===== biglietto originale ===== -->
   <main id="openView" hidden>
     <div class="openIn">
-      <p class="openK">Il tuo regalo</p>
+      <p class="openK">Il tuo biglietto</p>
       <div class="openTicket" aria-label="Il biglietto originale">
         <img data-ticket src="" alt="Il biglietto originale: Geolier, Napoli è casa tua, Stadio Maradona, giovedì 10 giugno 2027 alle 21:00, curva A superiore A22, fila 21, posto 10">
       </div>
@@ -435,7 +435,7 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
     </div>
   </div>
       <section class="gallery" id="gallery" hidden aria-label="Il tuo biglietto personalizzato">
-        <h2>Il tuo biglietto</h2>
+        <h2>Il tuo secondo</h2>
         <div class="openTicket"><img id="secondImg" alt="Copia del biglietto con i tuoi dati"></div>
         <div class="openActions">
           <button class="glass icon" id="savePersonal" type="button" aria-label="Scarica il tuo biglietto" title="Scarica il tuo biglietto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
