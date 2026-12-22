@@ -150,7 +150,6 @@ header{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;justify-co
 .xs{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;overflow-y:auto;
   transition:opacity .7s ease,visibility 0s}
 .xs.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .7s ease,visibility 0s .7s}
-.xmute{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}
 .btn.gold{border-color:rgba(242,195,107,.75);background:rgba(242,195,107,.16);margin-top:6px}
 .pic{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,5vw,46px);
   height:min(36vh,290px);width:min(92vw,520px);margin:4px 0 6px}
@@ -259,11 +258,8 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 
 <style>
 /* ---------- secondo biglietto ---------- */
-#giftView{position:absolute;inset:0;z-index:15;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  padding:calc(96px + env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom));
-  opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease;pointer-events:none}
-#giftView.in{opacity:1;transform:none;pointer-events:auto}
-.giftIn{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#giftView{position:static;padding:0;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+.giftIn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:16px}
 .st{width:min(94vw,760px);border-radius:14px;overflow:hidden;position:relative;color:#1d1b20;
   background-color:#fbf6ec;background-image:
     repeating-linear-gradient(0deg,rgba(120,96,60,.035) 0 1px,transparent 1px 3px),
@@ -311,7 +307,6 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 }
 @media (max-width:420px){.st-fields{grid-template-columns:1fr}}
 #xs3{padding-top:calc(100px + env(safe-area-inset-top))}
-#giftView{touch-action:pan-y;user-select:text;-webkit-user-select:text}
 /* ---------- biglietto originale: prima schermata del regalo ---------- */
 #openView{position:absolute;inset:0;z-index:15;display:grid;place-items:center;overflow-y:auto;touch-action:pan-y;
   padding:calc(96px + env(safe-area-inset-top)) 14px calc(98px + env(safe-area-inset-bottom));
@@ -325,7 +320,6 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 .openTicket img{display:block;width:100%;height:auto;border-radius:12px}
 @keyframes openPulse{0%,100%{box-shadow:0 26px 55px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12),0 0 0 0 rgba(242,195,107,.5)}
   50%{box-shadow:0 26px 55px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12),0 0 26px 6px rgba(242,195,107,.35)}}
-.openSecond{position:relative;z-index:2}
 .openActions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px}
 @media (orientation:portrait) and (max-width:700px){
   #openView{padding:calc(64px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom))}
@@ -336,6 +330,8 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 /* ---------- apertura e regalo ---------- */
 .lb{z-index:80}
 #xs3 h2{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#openView{display:block;padding:calc(12px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom))}
+.openIn{margin:0 auto 20px}
 /* La finestra chiusa non deve intercettare i tocchi sui comandi sottostanti. */
 .lb:not(.show),.lb:not(.show) *{pointer-events:none;visibility:hidden}
 #xs3{padding-top:calc(48px + env(safe-area-inset-top))}
@@ -393,15 +389,6 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
     </g>
   </svg>
 
-  <header>
-    <button class="glass icon" id="muteBtn" aria-pressed="false" aria-label="Disattiva l'audio">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fill-opacity=".25"/>
-        <g id="icOn"><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></g>
-        <g id="icOff" style="display:none"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g>
-      </svg>
-    </button>
-  </header>
 
   <!-- ===== biglietto originale ===== -->
   <main id="openView" hidden>
@@ -413,13 +400,10 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
       <div class="openActions">
         <button class="glass icon" data-act="save" type="button" aria-label="Scarica il biglietto" title="Scarica il biglietto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
         <button class="glass icon" data-act="share" type="button" aria-label="Condividi il biglietto" title="Condividi il biglietto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>
-        <button class="glass btn openSecond" id="openSecond" type="button">Vai al secondo biglietto</button>
       </div>
     </div>
-  </main>
-
   <!-- ===== secondo biglietto da personalizzare ===== -->
-  <main id="giftView" hidden>
+  <div id="giftView">
     <div class="giftIn">
       <section class="st" aria-label="Secondo biglietto da personalizzare">
         <div class="st-band"><span>secondo biglietto</span><span>Napoli · 10.06.2027</span></div>
@@ -448,12 +432,6 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
           </aside>
         </div>
       </section>
-      <div class="acts">
-        <button class="glass btn" id="origBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3 3-2.5 4 3.5"/></svg>
-          <span>Biglietto originale</span>
-        </button>
-      </div>
       <section class="gallery" id="gallery" hidden aria-label="I tuoi due biglietti">
         <h2>I tuoi biglietti</h2>
         <div class="tkGrid">
@@ -469,6 +447,7 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
       </section>
       <p class="fine">Ricordo digitale, non valido come titolo d'ingresso.</p>
     </div>
+  </div>
   </main>
 
 </div>
@@ -497,9 +476,6 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
     <path id="gWire" d="M-20 6Q125 62 250 18Q375 62 500 18Q625 62 750 18Q875 62 1020 6" fill="none" stroke="#06142c" stroke-width="2.2"/>
     <g id="gBulbs"></g>
   </svg>
-  <button class="glass icon xmute" id="xMute" aria-pressed="false" aria-label="Disattiva la musica">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/><path id="xmOff" d="M3 3l18 18" style="display:none"/></svg>
-  </button>
 
   <!-- cruciverba -->
   <div class="xm xs" id="xs3">
@@ -568,14 +544,6 @@ const sfx = {
     [[784, 0], [523.25, .13]].forEach(([f, d]) => { const o = osc('sine', f, t + d), g = c.createGain(); env(g, t + d, .1, .01, .5); o.connect(g).connect(lp); o.start(t + d); o.stop(t + d + .6); });
     const g = c.createGain(); env(g, t + .27, .06, .002, .02); nz(t + .27, .03).connect(filt('highpass', 2000)).connect(g).connect(AU.out); }
 };
-$('#muteBtn').addEventListener('click', e => {
-  audioInit(); AU.muted = !AU.muted;
-  if (AU.out) AU.out.gain.setTargetAtTime(AU.muted ? 0 : .9, AU.ctx.currentTime, .03);
-  if (bgm) bgm.muted = AU.muted;
-  const b = e.currentTarget; b.setAttribute('aria-pressed', AU.muted); b.setAttribute('aria-label', AU.muted ? "Attiva l'audio" : "Disattiva l'audio");
-  $('#icOn').style.display = AU.muted ? 'none' : ''; $('#icOff').style.display = AU.muted ? '' : 'none';
-  if (!AU.muted) sfx.tick();
-});
 
 /* ================= cielo e skyline ================= */
 const D2R = Math.PI / 180;
@@ -729,6 +697,7 @@ document.addEventListener('visibilitychange', () => {
   else AU.ctx.resume().then(() => { if (MU.on){ const c = AU.ctx; const beatNow = (c.currentTime - MU.t0) / BEAT; if (beatNow > MU.loop * SONG.len + SONG.len){ MU.t0 = c.currentTime + .2; MU.idx = 0; MU.loop = 0; } } }).catch(() => {}); });
 // la musica parte al primo tocco o tasto
 addEventListener('pointerdown', () => startMusic(), {once:true});
+addEventListener('click', () => startMusic(), {once:true});
 addEventListener('keydown', () => startMusic(), {once:true});
 
 /* ================= neve e ghirlanda (cruciverba) ================= */
@@ -773,11 +742,6 @@ function popConfetti(){
   for (let i = 0; i < 110; i++){ const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, sp = 260 + Math.random() * 520;
     conf.push({x:w / 2, y:h * .55, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, r:Math.random() * 6.28, vr:(Math.random() - .5) * 12, fl:4 + Math.random() * 8, col:COLS.concat(['#e0473f'])[i % 7]}); }
 }
-$('#xMute').addEventListener('click', e => {
-  e.stopPropagation(); $('#muteBtn').click();
-  const b = e.currentTarget; b.setAttribute('aria-pressed', AU.muted); b.setAttribute('aria-label', AU.muted ? 'Attiva la musica' : 'Disattiva la musica');
-  $('#xmOff').style.display = AU.muted ? '' : 'none';
-});
 
 /* ================= cruciverba ================= */
 const CWW = [
@@ -934,14 +898,9 @@ $('#cwHint').addEventListener('click', () => {
   cwW = w; x.inp.value = x.ch; cwI = w.cells.indexOf(x); sfx.tick(); cwCheck();
 });
 const xs3 = $('#xs3');
-$('#openSecond').addEventListener('click', e => {
-  e.stopPropagation();
-  sfx.tick();
-  showView('giftView');
-});
 
 /* ================= secondo biglietto ================= */
-const giftView = $('#giftView'), ticketForm = $('#ticketForm'), fNome = $('#fNome'), fCognome = $('#fCognome'), fData = $('#fData');
+const ticketForm = $('#ticketForm'), fNome = $('#fNome'), fCognome = $('#fCognome'), fData = $('#fData');
 const stMsg = $('#stMsg'), stSubmit = $('#stSubmit'), stEdit = $('#stEdit'), stName = $('#stName');
 let sending = false;
 function dataIT(iso){ const p = String(iso).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso; }
@@ -1006,7 +965,7 @@ stEdit.addEventListener('click', () => { lockForm(false); fNome.focus(); });
 })();
 
 /* ================= viste ================= */
-const VIEW_IDS = ['openView', 'giftView'];
+const VIEW_IDS = ['openView'];
 function renderView(id){
   VIEW_IDS.forEach(v => { const el = document.getElementById(v); el.classList.remove('in'); el.hidden = v !== id; });
   if (!id){
@@ -1018,9 +977,6 @@ function renderView(id){
   introOn = false;
   const el = document.getElementById(id);
   setTimeout(() => { if (!el.hidden) el.classList.add('in'); }, 30);
-  if (id === 'giftView' && matchMedia('(pointer: fine)').matches) setTimeout(() => {
-    if (!el.hidden && !fNome.disabled) fNome.focus({ preventScroll: true });
-  }, 650);
 }
 function showView(id, fromHistory){
   if (!fromHistory){
@@ -1159,8 +1115,7 @@ async function personalizzaBiglietto(dati){
 }
 const orig = $('#orig'); let origFocus = null;
 function openOrig(){ audioInit(); sfx.rustle(); origFocus = document.activeElement; orig.classList.add('show'); orig.setAttribute('aria-hidden', 'false'); setTimeout(() => $('#origClose').focus({preventScroll:true}), 80); }
-function closeOrig(){ if (!orig.classList.contains('show')) return; orig.classList.remove('show'); orig.setAttribute('aria-hidden', 'true'); sfx.down(); (origFocus && origFocus.focus ? origFocus : $('#origBtn')).focus({preventScroll:true}); }
-$('#origBtn').addEventListener('click', e => { e.stopPropagation(); openOrig(); });
+function closeOrig(){ if (!orig.classList.contains('show')) return; orig.classList.remove('show'); orig.setAttribute('aria-hidden', 'true'); sfx.down(); if (origFocus && origFocus.focus) origFocus.focus({preventScroll:true}); }
 $('#origClose').addEventListener('click', e => { e.stopPropagation(); closeOrig(); });
 orig.addEventListener('click', e => { if (e.target === orig) closeOrig(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeOrig(); });
@@ -1214,6 +1169,7 @@ try {
 } catch (_){}
 try { history.replaceState({ view: null }, '', location.href); } catch (_){}
 if (cwSolved) showView('openView'); else showView(null, true);
+startMusic();
 layout(); addEventListener('resize', layout);
 snowLayout(); addEventListener('resize', snowLayout);
 let last = performance.now(); const t0 = last;
