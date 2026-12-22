@@ -332,6 +332,19 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 #xs3 h2{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #openView{display:block;padding:calc(12px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom))}
 .openIn{margin:0 auto 20px}
+#openView{--ticket-w:min(94vw,1080px,calc(76dvh * 2.48));display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:22px;
+  padding:calc(20px + env(safe-area-inset-top)) 10px calc(20px + env(safe-area-inset-bottom))}
+#openView > *{flex:none}
+.openIn,.gallery{width:var(--ticket-w);margin:0;padding:0;gap:12px}
+.openTicket{width:var(--ticket-w);max-width:100%}
+.ticketHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left}
+.ticketHeading .openActions{flex:none;flex-wrap:nowrap}
+.ticketHeading h2,.ticketHeading .openK{margin:0;font:italic 500 clamp(24px,3.6vw,32px)/1.15 "Playfair Display",Georgia,serif;color:#fff}
+.gallery{scroll-margin-top:20px}
+@media (orientation:portrait) and (max-width:700px){
+  #openView{--ticket-w:min(94vw,1080px)}
+  .openIn{width:var(--ticket-w)}
+}
 /* La finestra chiusa non deve intercettare i tocchi sui comandi sottostanti. */
 .lb:not(.show),.lb:not(.show) *{pointer-events:none;visibility:hidden}
 #xs3{padding-top:calc(48px + env(safe-area-inset-top))}
@@ -393,13 +406,14 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
   <!-- ===== biglietto originale ===== -->
   <main id="openView" hidden>
     <div class="openIn">
-      <p class="openK">Il tuo biglietto</p>
-      <div class="openTicket" aria-label="Il biglietto originale">
-        <img data-ticket src="" alt="Il biglietto originale: Geolier, Napoli è casa tua, Stadio Maradona, giovedì 10 giugno 2027 alle 21:00, curva A superiore A22, fila 21, posto 10">
-      </div>
-      <div class="openActions">
+      <div class="ticketHeading"><p class="openK">Il tuo biglietto</p>
+        <div class="openActions">
         <button class="glass icon" data-act="save" type="button" aria-label="Scarica il biglietto" title="Scarica il biglietto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
         <button class="glass icon" data-act="share" type="button" aria-label="Condividi il biglietto" title="Condividi il biglietto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>
+      </div>
+      </div>
+      <div class="openTicket" aria-label="Il biglietto originale">
+        <img data-ticket src="" alt="Il biglietto originale: Geolier, Napoli è casa tua, Stadio Maradona, giovedì 10 giugno 2027 alle 21:00, curva A superiore A22, fila 21, posto 10">
       </div>
     </div>
   <!-- ===== secondo biglietto da personalizzare ===== -->
@@ -435,12 +449,13 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
     </div>
   </div>
       <section class="gallery" id="gallery" hidden aria-label="Il tuo biglietto personalizzato">
-        <h2>Il tuo secondo</h2>
-        <div class="openTicket"><img id="secondImg" alt="Copia del biglietto con i tuoi dati"></div>
-        <div class="openActions">
+        <div class="ticketHeading"><h2>Il tuo secondo</h2>
+          <div class="openActions">
           <button class="glass icon" id="savePersonal" type="button" aria-label="Scarica il tuo biglietto" title="Scarica il tuo biglietto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
           <button class="glass icon" id="sharePersonal" type="button" aria-label="Condividi il tuo biglietto" title="Condividi il tuo biglietto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>
         </div>
+        </div>
+        <div class="openTicket"><img id="secondImg" alt="Copia del biglietto con i tuoi dati"></div>
       </section>
   <p class="fine">Ricordo digitale, non valido come titolo d'ingresso.</p>
   </main>
