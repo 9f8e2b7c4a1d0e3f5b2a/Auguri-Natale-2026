@@ -253,7 +253,7 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 <style>
 /* ---------- secondo biglietto ---------- */
 #giftView{position:absolute;inset:0;z-index:15;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  padding:calc(96px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
+  padding:calc(96px + env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom));
   opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease;pointer-events:none}
 #giftView.in{opacity:1;transform:none;pointer-events:auto}
 .giftIn{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
@@ -307,7 +307,7 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 #giftView{touch-action:pan-y;user-select:text;-webkit-user-select:text}
 /* ---------- biglietto originale: prima schermata del regalo ---------- */
 #openView{position:absolute;inset:0;z-index:15;display:grid;place-items:center;overflow-y:auto;touch-action:pan-y;
-  padding:calc(96px + env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom));
+  padding:calc(96px + env(safe-area-inset-top)) 14px calc(98px + env(safe-area-inset-bottom));
   opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
 #openView.in{opacity:1;transform:none}
 .openIn{display:grid;justify-items:center;gap:14px;text-align:center}
@@ -324,13 +324,58 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 .openHint{font-size:14px;opacity:.85}
 @media (orientation:portrait) and (max-width:700px){
   .openIn{position:relative;width:100%;height:100%;display:grid;place-items:center;justify-content:center}
-  .openTicket{width:min(70dvh,1080px);transform:rotate(90deg);animation:none}
+  .openTicket{width:min(62dvh,1080px);transform:rotate(90deg);animation:none}
   .openTicket:hover,.openTicket:focus-visible{transform:rotate(90deg) scale(1.02)}
   .openTicket:active{transform:rotate(90deg) scale(.98)}
   .openK{position:absolute;left:0;right:0;top:0}
   .openHint{position:absolute;left:0;right:0;bottom:0}
 }
 @media (prefers-reduced-motion:reduce){.openTicket{animation:none}}
+/* ---------- barra di navigazione ---------- */
+.lb{z-index:80}
+#xs3{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+#xs3 h2{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:72;
+  display:flex;align-items:stretch;gap:2px;padding:6px;border-radius:22px;max-width:calc(100vw - 12px);
+  background:rgba(8,18,40,.82);border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+  box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.navB{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:70px;min-height:52px;padding:6px 10px;border:0;border-radius:16px;
+  background:transparent;color:rgba(255,255,255,.72);cursor:pointer;font:500 10.5px Inter,system-ui,sans-serif;letter-spacing:.2px;
+  transition:background .2s,color .2s,transform .15s}
+.navB svg{width:22px;height:22px;display:block;flex:none}
+.navB:hover{background:rgba(255,255,255,.08);color:#fff}
+.navB:active{transform:scale(.94)}
+.navB.on{background:rgba(242,195,107,.16);color:var(--gold)}
+.navB.on svg{filter:drop-shadow(0 0 6px rgba(242,195,107,.55))}
+@media (max-width:390px){.navB{min-width:62px;padding:6px;font-size:10px}}
+/* ---------- sezioni biglietti e impostazioni ---------- */
+.lab{position:absolute;inset:0;z-index:15;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  padding:calc(96px + env(safe-area-inset-top)) 14px calc(108px + env(safe-area-inset-bottom));
+  opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.lab.in{opacity:1;transform:none}
+.labIn{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.secK{font:600 13px Inter,system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+.secH{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(26px,4vw,36px);color:#fff;line-height:1.1}
+.tkGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(94vw,1040px)}
+@media (max-width:720px){.tkGrid{grid-template-columns:1fr}}
+.tkCard{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:center;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tkCard img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 12px 26px rgba(0,0,0,.45);background:rgba(0,0,0,.25);min-height:120px;object-fit:cover}
+.tkCard h3{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:500;font-size:20px;color:#fff}
+.tkNote{font-size:13px;line-height:1.4;color:rgba(255,255,255,.72);min-height:18px}
+.tkCard .btn{align-self:center}
+.setCard{width:min(94vw,620px);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:6px 18px;text-align:left;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.setRow{display:flex;align-items:center;gap:16px;padding:14px 0;cursor:pointer}
+.setTxt{flex:1;display:flex;flex-direction:column;gap:4px}
+.setTxt b{font:600 15px Inter,system-ui,sans-serif;color:#fff}
+.setTxt small{font:400 12.5px/1.4 Inter,system-ui,sans-serif;color:rgba(255,255,255,.65)}
+.switch{position:relative;flex:none;width:52px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);cursor:pointer;transition:background .2s,border-color .2s;padding:0}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .22s ease;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.switch.on{background:rgba(242,195,107,.55);border-color:rgba(242,195,107,.9)}
+.switch.on::after{transform:translateX(22px);background:#fff8e6}
+.setRow2{display:flex;justify-content:flex-start;padding:14px 0;border-top:1px solid rgba(255,255,255,.12)}
 </style>
 </head>
 <body>
@@ -434,6 +479,45 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
       <p class="fine">Ricordo digitale, non valido come titolo d'ingresso.</p>
     </div>
   </main>
+
+  <main id="ticketsView" class="lab" hidden>
+    <div class="labIn">
+      <p class="secK">I tuoi biglietti</p>
+      <h2 class="secH">Entrambi i biglietti</h2>
+      <div class="tkGrid">
+        <article class="tkCard">
+          <img data-ticket src="" alt="Biglietto originale">
+          <h3>Biglietto originale</h3>
+          <p class="tkNote" id="tkOrigNote">Il biglietto del concerto</p>
+          <button class="glass btn" id="dlOrig" type="button">Scarica</button>
+        </article>
+        <article class="tkCard">
+          <img id="secondImg" src="" alt="Secondo biglietto">
+          <h3>Secondo biglietto</h3>
+          <p class="tkNote" id="tkSecondNote">Compila i tuoi dati nella sezione Regalo.</p>
+          <button class="glass btn" id="dlSecond" type="button">Scarica</button>
+        </article>
+      </div>
+      <p class="fine">Ricordi digitali, non validi come titolo d'ingresso.</p>
+    </div>
+  </main>
+
+  <main id="settingsView" class="lab" hidden>
+    <div class="labIn">
+      <p class="secK">Impostazioni</p>
+      <h2 class="secH">Preferenze</h2>
+      <div class="setCard">
+        <button class="setRow" id="keepCw" type="button" role="switch" aria-checked="true" style="background:none;border:0;width:100%;color:inherit;font:inherit;text-align:left">
+          <span class="setTxt"><b>Mantieni il cruciverba</b><small>Se attivo, il cruciverba non si azzera quando ricarichi la pagina.</small></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+        <div class="setRow2">
+          <button class="glass btn" id="resetCw" type="button">Ricomincia il cruciverba</button>
+        </div>
+      </div>
+      <p class="fine">Le impostazioni restano solo su questo dispositivo.</p>
+    </div>
+  </main>
 </div>
 
 <div id="live" class="sr" aria-live="polite"></div>
@@ -450,6 +534,13 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
   </div>
   <button class="close lb-x" id="origClose" aria-label="Chiudi il biglietto">×</button>
 </div>
+
+<nav id="nav" aria-label="Navigazione">
+  <button class="navB on" data-sec="gioco" type="button" aria-label="Cruciverba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M14 17h6M17 14v6"/></svg><span>Cruciverba</span></button>
+  <button class="navB" data-sec="biglietti" type="button" aria-label="Biglietti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5z"/><path d="M14.5 6v12" stroke-dasharray="1.5 2.6"/></svg><span>Biglietti</span></button>
+  <button class="navB" data-sec="regalo" type="button" aria-label="Regalo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 7h18v3H3zM12 7v13"/><path d="M12 7c-3-4-7-3-6 0M12 7c3-4 7-3 6 0"/></svg><span>Regalo</span></button>
+  <button class="navB" data-sec="impostazioni" type="button" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg><span>Impostazioni</span></button>
+</nav>
 
 <audio id="bgm" loop preload="auto" playsinline></audio>
 
@@ -767,12 +858,14 @@ const CWW = [
 const redW = CWW.find(w => w.red); redW.open = false;
 const cwAvail = w => !w.red || w.open;
 const redLocked = 'Si sblocca quando completi tutte le altre parole';
-function cwUnlock(){
+function cwUnlock(silent){
   redW.open = true;
   redW.cells.forEach(x => { if (!x.el.classList.contains('ok')) x.inp.readOnly = false; x.el.classList.add('glow'); setTimeout(() => x.el.classList.remove('glow'), 1700); });
   redW.btn.textContent = redW.n + '. ' + redW.q + ' (' + redW.a.length + ')'; redW.btn.classList.remove('locked');
-  sfx.chime(); cwW = redW;
-  const i = redW.cells.findIndex(x => !x.inp.value); cwI = i < 0 ? 0 : i; redW.cells[cwI].inp.focus(); cwPaint();
+  cwW = redW;
+  const i = redW.cells.findIndex(x => !x.inp.value); cwI = i < 0 ? 0 : i;
+  if (!silent){ sfx.chime(); redW.cells[cwI].inp.focus(); }
+  cwPaint();
 }
 const CWC = {}, cwGrid = $('#cw'), cwClue = $('#cwClue');
 let cwW = null, cwI = 0, cwSolved = false;
@@ -853,23 +946,49 @@ function cwNextWord(){
   const w = CWW.find(x => !x.done && x !== cwW && cwAvail(x)); if (!w) return;
   cwW = w; const i = w.cells.findIndex(x => !x.inp.value); cwI = i < 0 ? 0 : i; w.cells[cwI].inp.focus(); cwPaint();
 }
-function cwCheck(){
+function cwCheck(silent){
   let fresh = false;
   CWW.forEach(w => {
     const full = w.cells.every(x => x.inp.value), right = w.cells.every(x => x.inp.value === x.ch);
     if (right && !w.done){ w.done = fresh = true; w.btn.classList.add('done'); w.cells.forEach(x => { x.el.classList.add('ok'); x.inp.readOnly = true; }); }
     else if (full && !right && w === cwW){ w.cells.forEach(x => { if (x.inp.value !== x.ch){ x.el.classList.add('bad'); setTimeout(() => x.el.classList.remove('bad'), 700); } }); }
   });
-  if (fresh){ sfx.snap(); if (cwW && cwW.done) cwNextWord(); }
-  if (!redW.open && CWW.every(w => w.red || w.done)){ cwUnlock(); return; }
+  if (fresh && !silent){ sfx.snap(); if (cwW && cwW.done) cwNextWord(); }
+  if (!redW.open && CWW.every(w => w.red || w.done)){ cwUnlock(silent); cwSave(); return; }
   if (!cwSolved && CWW.every(w => w.done)){
-    cwSolved = true; if (document.activeElement) document.activeElement.blur();
+    cwSolved = true; if (!silent && document.activeElement) document.activeElement.blur();
     Object.values(CWC).forEach(x => x.el.classList.remove('hl', 'on'));
     cwClue.hidden = true; $('#cwDone').hidden = false; $('#cwHint').hidden = true;
-    popConfetti(); sfx.chime(); xs3.scrollTo({top:0, behavior:'smooth'});
-    setTimeout(() => $('#cwGo').focus({preventScroll:true}), 500);
+    if (!silent){ popConfetti(); sfx.chime(); xs3.scrollTo({top:0, behavior:'smooth'}); setTimeout(() => $('#cwGo').focus({preventScroll:true}), 500); }
   }
-  cwPaint();
+  cwPaint(); cwSave();
+}
+function cwSave(){
+  if (!keepCW) return;
+  try {
+    const letters = {};
+    Object.keys(CWC).forEach(k => { const v = CWC[k].inp.value; if (v) letters[k] = v; });
+    localStorage.setItem(STATE_KEY, JSON.stringify({ letters, solved: cwSolved }));
+  } catch (_){}
+}
+/* easter egg: 5 tocchi rapidi sul titolo compilano il cruciverba */
+let eggN = 0, eggT = 0;
+const cwTitle = document.querySelector('#xs3 h2');
+if (cwTitle) cwTitle.addEventListener('click', () => {
+  if (cwSolved) return;
+  eggN++; clearTimeout(eggT);
+  if (eggN >= 5){ eggN = 0; autoSolveCW(); return; }
+  eggT = setTimeout(() => { eggN = 0; }, 1400);
+});
+function autoSolveCW(){
+  if (cwSolved) return;
+  audioInit();
+  Object.values(CWC).forEach(cell => { cell.inp.value = cell.ch; });
+  cwCheck(true); cwCheck(true);
+  Object.values(CWC).forEach(x => x.el.classList.remove('hl', 'on'));
+  sfx.chime(); popConfetti();
+  xs3.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('Cruciverba compilato!');
 }
 $('#cwHint').addEventListener('click', () => {
   audioInit(); const w = (cwW && !cwW.done && cwAvail(cwW)) ? cwW : CWW.find(x => !x.done && cwAvail(x)); if (!w) return;
@@ -877,27 +996,66 @@ $('#cwHint').addEventListener('click', () => {
   cwW = w; x.inp.value = x.ch; cwI = w.cells.indexOf(x); sfx.tick(); cwCheck();
 });
 const xs3 = $('#xs3'), openView = $('#openView'), openTicket = $('#openTicket');
-function openGiftForm(){
-  giftView.hidden = false;
-  setTimeout(() => giftView.classList.add('in'), 30);
-  setTimeout(() => fNome.focus({preventScroll:true}), 700);
-}
 $('#cwGo').addEventListener('click', () => {
-  sfx.tick(); startMusic(); introOn = false;
-  xmas.classList.add('gone');
-  openView.hidden = false;
-  setTimeout(() => openView.classList.add('in'), 30);
+  sfx.tick(); startMusic();
+  showSection('apertura');
 });
 openTicket.addEventListener('click', e => {
   e.stopPropagation();
-  if (openView.hidden) return;
   sfx.rustle(); sfx.chime();
-  openView.classList.remove('in');
-  setTimeout(() => {
-    openView.hidden = true;
-    openGiftForm();
-  }, reduce ? 0 : 320);
+  showSection('regalo');
 });
+
+/* ================= impostazioni ================= */
+const KEEP_KEY = 'cwKeep', STATE_KEY = 'cwState';
+let keepCW = true;
+try { keepCW = localStorage.getItem(KEEP_KEY) !== '0'; } catch (_){}
+const keepBtn = $('#keepCw'), resetBtn = $('#resetCw');
+function setKeepUI(){
+  keepBtn.setAttribute('aria-checked', keepCW ? 'true' : 'false');
+  const sw = keepBtn.querySelector('.switch');
+  if (sw) sw.classList.toggle('on', keepCW);
+}
+keepBtn.addEventListener('click', () => {
+  audioInit(); sfx.tick();
+  keepCW = !keepCW;
+  try { localStorage.setItem(KEEP_KEY, keepCW ? '1' : '0'); } catch (_){}
+  setKeepUI();
+  if (keepCW) cwSave();
+  else { try { localStorage.removeItem(STATE_KEY); } catch (_){} }
+  toast(keepCW ? 'Cruciverba salvato: non si azzera al ricaricamento.' : 'Il cruciverba si azzera a ogni ricaricamento.');
+});
+resetBtn.addEventListener('click', () => {
+  audioInit(); sfx.tick();
+  Object.values(CWC).forEach(cell => {
+    cell.inp.value = '';
+    cell.inp.readOnly = cell.words.every(w => w.red);
+    cell.el.classList.remove('ok', 'bad', 'hl', 'on');
+  });
+  CWW.forEach(w => { w.done = false; w.btn.classList.remove('done', 'act'); });
+  redW.open = false; redW.btn.classList.add('locked');
+  redW.btn.textContent = redLocked + ' (' + redW.a.length + ' lettere)';
+  cwSolved = false; cwW = null; cwI = 0;
+  cwClue.hidden = false; cwClue.textContent = 'Tocca una casella o una definizione per iniziare.';
+  $('#cwDone').hidden = true; $('#cwHint').hidden = false;
+  try { localStorage.removeItem(STATE_KEY); } catch (_){}
+  showSection('gioco');
+  xs3.scrollTo({ top: 0 });
+});
+setKeepUI();
+(function restoreCW(){
+  if (!keepCW) return;
+  try {
+    const st = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
+    if (!st || !st.letters) return;
+    let any = false;
+    Object.keys(st.letters).forEach(k => { const cell = CWC[k]; if (cell && st.letters[k]){ cell.inp.value = String(st.letters[k]).slice(0, 1); any = true; } });
+    if (!any) return;
+    cwCheck(true); cwCheck(true);
+    Object.values(CWC).forEach(x => x.el.classList.remove('hl', 'on'));
+    if (!cwSolved){ cwW = CWW.find(x => !x.done && cwAvail(x)) || null; cwI = 0; cwPaint(); }
+  } catch (_){}
+})();
 
 /* ================= secondo biglietto ================= */
 const giftView = $('#giftView'), ticketForm = $('#ticketForm'), fNome = $('#fNome'), fCognome = $('#fCognome'), fData = $('#fData');
@@ -947,6 +1105,37 @@ ticketForm.addEventListener('submit', async e => {
 });
 stEdit.addEventListener('click', () => { lockForm(false); fNome.focus(); });
 [fNome, fCognome, fData].forEach(i => i.addEventListener('input', () => i.classList.remove('bad')));
+
+/* ================= navigazione e sezioni ================= */
+const ticketsView = $('#ticketsView'), settingsView = $('#settingsView');
+const VIEW_IDS = ['openView', 'giftView', 'ticketsView', 'settingsView'];
+let section = 'gioco';
+function showSection(name){
+  if (['gioco', 'apertura', 'biglietti', 'regalo', 'impostazioni'].indexOf(name) < 0) name = 'gioco';
+  section = name;
+  document.querySelectorAll('#nav .navB').forEach(b => {
+    const on = b.dataset.sec === name || (name === 'apertura' && b.dataset.sec === 'regalo');
+    b.classList.toggle('on', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  VIEW_IDS.forEach(id => { const el = document.getElementById(id); el.classList.remove('in'); el.hidden = true; });
+  if (name === 'gioco'){
+    if (!introOn){ introOn = true; lastS = performance.now(); requestAnimationFrame(snowFrame); }
+    xmas.classList.remove('gone');
+    return;
+  }
+  xmas.classList.add('gone');
+  introOn = false;
+  const show = (el, after) => { el.hidden = false; setTimeout(() => el.classList.add('in'), 30); if (after) after(); };
+  if (name === 'apertura'){ show(openView); return; }
+  if (name === 'regalo'){ show(giftView, () => setTimeout(() => { if (!fNome.disabled) fNome.focus({ preventScroll: true }); }, 650)); return; }
+  if (name === 'biglietti'){ show(ticketsView, () => aggiornaGalleria()); return; }
+  show(settingsView);
+}
+document.querySelectorAll('#nav .navB').forEach(b => b.addEventListener('click', () => {
+  audioInit(); sfx.tick(); startMusic();
+  showSection(b.dataset.sec);
+}));
 
 /* ================= biglietto originale ================= */
 const baseTicket = new Image(); baseTicket.src = TICKET;
@@ -999,10 +1188,100 @@ function disegnaBiglietto(nome, cognome, dobIT){
     if (baseTicket.complete && baseTicket.naturalWidth) draw(); else { baseTicket.onload = draw; baseTicket.onerror = reject; }
   });
 }
+let pers = null, secondBlob = null, secondURL = '', secondKey = null;
 async function personalizzaBiglietto(dati){
+  pers = dati;
   try { await document.fonts.load('400 37px "Roboto Condensed"'); await document.fonts.load('400 20px "Roboto Condensed"'); } catch (_){}
   try { await disegnaBiglietto(dati.nome, dati.cognome, dataIT(dati.dataNascita)); } catch (_){}
+  secondKey = null;
+  if (section === 'biglietti') aggiornaGalleria();
 }
+/* secondo biglietto come immagine (per la sezione Biglietti) */
+const S_FILE = 'secondo-biglietto-geolier.jpg';
+function fitFontF(ctx, text, maxW, size, font){
+  let s = size; ctx.font = font(s);
+  while (s > 12 && ctx.measureText(text).width > maxW){ s -= 1; ctx.font = font(s); }
+}
+function disegnaSecondo(dati){
+  return new Promise(async (resolve, reject) => {
+    try {
+      await Promise.all([
+        '500 26px "Oswald"', '700 86px "Oswald"', '400 34px "Oswald"', '500 42px "Oswald"',
+        'italic 600 72px "Playfair Display"', 'italic 700 58px "Playfair Display"',
+        '600 20px "Inter"'
+      ].map(f => document.fonts.load(f).catch(() => {})));
+      const W = 1600, H = 680, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d'), OS = '"Oswald","Arial Narrow",sans-serif', PF = '"Playfair Display",Georgia,serif', IN = 'Inter,system-ui,sans-serif';
+      const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#fdf8f4'); bg.addColorStop(.55, '#f7ede6'); bg.addColorStop(1, '#eee0d6');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      const band = ctx.createLinearGradient(0, 0, W, 0); band.addColorStop(0, '#0a1a3a'); band.addColorStop(.6, '#13316b'); band.addColorStop(1, '#0c2350');
+      ctx.fillStyle = band; ctx.fillRect(0, 0, W, 70);
+      ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic'; ctx.font = '500 26px ' + OS;
+      ctx.textAlign = 'left'; ctx.fillText('SECONDO BIGLIETTO', 50, 45);
+      ctx.textAlign = 'right'; ctx.globalAlpha = .88; ctx.fillText('NAPOLI · 10.06.2027', W - 42, 45); ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(23,58,115,.28)'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]);
+      ctx.beginPath(); ctx.moveTo(1010, 92); ctx.lineTo(1010, H - 26); ctx.stroke(); ctx.setLineDash([]);
+      const full = dati ? (dati.nome + ' ' + dati.cognome).trim() : 'Il tuo nome sul biglietto';
+      const dob = dati ? dataIT(dati.dataNascita) : '—';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#173a73'; ctx.font = '500 28px ' + OS; ctx.fillText('GEOLIER · NAPOLI È CASA TUA', 50, 140);
+      ctx.fillStyle = '#0f2a5a';
+      fitFontF(ctx, full, 900, 72, s => 'italic 600 ' + s + 'px ' + PF);
+      ctx.fillText(full, 50, 240);
+      ctx.fillStyle = '#35405a'; ctx.font = '400 34px ' + OS;
+      ctx.fillText('giovedì 10 giugno 2027 · ore 21:00', 50, 310);
+      ctx.fillText('Stadio Maradona, Napoli', 50, 356);
+      ctx.strokeStyle = 'rgba(23,58,115,.22)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(50, 396); ctx.lineTo(950, 396); ctx.stroke();
+      ctx.fillStyle = '#173a73'; ctx.font = '600 20px ' + IN;
+      ctx.fillText('NOME E COGNOME', 50, 452);
+      ctx.fillStyle = '#141316'; fitFontF(ctx, full, 880, 42, s => '500 ' + s + 'px ' + OS); ctx.fillText(full, 50, 502);
+      ctx.fillStyle = '#173a73'; ctx.font = '600 20px ' + IN; ctx.fillText('DATA DI NASCITA', 50, 562);
+      ctx.fillStyle = '#141316'; fitFontF(ctx, dob, 500, 42, s => '500 ' + s + 'px ' + OS); ctx.fillText(dob, 50, 612);
+      ctx.save();
+      const px = 1046, py = 104, pw = 520, ph = H - 140, r = 22;
+      ctx.beginPath(); ctx.moveTo(px + r, py); ctx.arcTo(px + pw, py, px + pw, py + ph, r); ctx.arcTo(px + pw, py + ph, px, py + ph, r); ctx.arcTo(px, py + ph, px, py, r); ctx.arcTo(px, py, px + pw, py, r); ctx.closePath(); ctx.clip();
+      const pg = ctx.createLinearGradient(px, py, px + pw * .4, py + ph); pg.addColorStop(0, '#5eabf1'); pg.addColorStop(.5, '#2f7ad6'); pg.addColorStop(1, '#1a54aa');
+      ctx.fillStyle = pg; ctx.fillRect(px, py, pw, ph);
+      const rgl = ctx.createRadialGradient(px + pw / 2, py + ph, 20, px + pw / 2, py + ph, 420); rgl.addColorStop(0, 'rgba(255,255,255,.35)'); rgl.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = rgl; ctx.fillRect(px, py, pw, ph);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(10,32,74,.35)'; ctx.font = '700 86px ' + OS; ctx.fillText('GEOLIER', px + pw / 2 + 3, 303);
+      ctx.fillStyle = '#fff'; ctx.fillText('GEOLIER', px + pw / 2, 300);
+      ctx.font = 'italic 700 58px ' + PF; ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.fillStyle = 'rgba(255,255,255,.10)';
+      ctx.strokeText('NAPOLI È', px + pw / 2, 392); ctx.fillText('NAPOLI È', px + pw / 2, 392);
+      ctx.strokeText('CASA TUA', px + pw / 2, 458); ctx.fillText('CASA TUA', px + pw / 2, 458);
+      ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.font = '500 26px ' + OS;
+      ctx.fillText('giovedì 10 giugno 2027', px + pw / 2, 560);
+      ctx.fillText('Stadio Maradona', px + pw / 2, 596);
+      ctx.restore();
+      cv.toBlob(blob => {
+        if (!blob){ reject(new Error('canvas')); return; }
+        const old = secondURL;
+        secondBlob = blob; secondURL = URL.createObjectURL(blob);
+        const img = $('#secondImg'); if (img) img.src = secondURL;
+        if (old && old.indexOf('blob:') === 0){ try { URL.revokeObjectURL(old); } catch (_){} }
+        resolve(blob);
+      }, 'image/jpeg', .92);
+    } catch (err){ reject(err); }
+  });
+}
+async function aggiornaGalleria(){
+  const full = pers ? (pers.nome + ' ' + pers.cognome).trim() : '';
+  const key = pers ? [pers.nome, pers.cognome, pers.dataNascita].join('|') : '';
+  const no = $('#tkOrigNote'), ns = $('#tkSecondNote');
+  if (no) no.textContent = pers ? 'Intestato a ' + full : 'Il biglietto del concerto';
+  if (ns) ns.textContent = pers ? 'Intestato a ' + full + ' · ' + dataIT(pers.dataNascita) : 'Compila i tuoi dati nella sezione Regalo.';
+  if (key !== secondKey){
+    try { await disegnaSecondo(pers); secondKey = key; } catch (_){}
+  }
+}
+$('#dlOrig').addEventListener('click', e => { e.stopPropagation(); startMusic(); saveTicket(); });
+$('#dlSecond').addEventListener('click', async e => {
+  e.stopPropagation(); audioInit(); sfx.tick(); startMusic();
+  if (!pers){ toast('Compila prima i tuoi dati nella sezione Regalo.'); showSection('regalo'); return; }
+  if (!secondBlob){ await aggiornaGalleria(); }
+  scaricaFile(secondBlob, S_FILE);
+});
 const orig = $('#orig'); let origFocus = null;
 function openOrig(){ audioInit(); sfx.rustle(); origFocus = document.activeElement; orig.classList.add('show'); orig.setAttribute('aria-hidden', 'false'); setTimeout(() => $('#origClose').focus({preventScroll:true}), 80); }
 function closeOrig(){ if (!orig.classList.contains('show')) return; orig.classList.remove('show'); orig.setAttribute('aria-hidden', 'true'); sfx.down(); (origFocus && origFocus.focus ? origFocus : $('#origBtn')).focus({preventScroll:true}); }
@@ -1019,22 +1298,23 @@ const FILE = 'biglietto-geolier-natale.jpg';
 let dl = null;
 (async () => { try { if (window.claude && claude.use) dl = await claude.use('downloads'); } catch (_){ dl = null; } })();
 const HOLD = 'Tieni premuto sulla foto e scegli "Salva immagine" o "Condividi".';
+async function scaricaFile(b, filename){
+  if (!b){ toast(HOLD); return false; }
+  if (dl){
+    try { await dl.save({filename, data:b}); toast('Foto salvata.'); return true; }
+    catch (e){
+      const c = e && e.code;
+      if (c === 'declined'){ toast('Salvataggio annullato.'); return false; }
+      else if (c === 'rate_limited'){ toast('Un attimo, riprova tra poco.'); return false; }
+      else if (c === 'host_unavailable'){ toast('Apri la pagina dal browser per salvare la foto.'); return false; }
+    }
+  }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (_){} }, 4000); toast('Foto scaricata.'); return true; } catch (_){}
+  toast(HOLD); return false;
+}
 async function saveTicket(){
   audioInit(); sfx.tick();
-  const b = await ticketBlobP;
-  if (!dl || !b){
-    if (b){ try { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = FILE; document.body.appendChild(a); a.click(); a.remove(); toast('Foto scaricata.'); return true; } catch (_){} }
-    toast(HOLD); return false;
-  }
-  try { await dl.save({filename:FILE, data:b}); toast('Foto salvata.'); return true; }
-  catch (e){
-    const c = e && e.code;
-    if (c === 'declined') toast('Salvataggio annullato.');
-    else if (c === 'rate_limited') toast('Un attimo, riprova tra poco.');
-    else if (c === 'host_unavailable') toast('Apri la pagina dal browser per salvare la foto.');
-    else toast(HOLD);
-    return false;
-  }
+  return scaricaFile(await ticketBlobP, FILE);
 }
 async function shareTicket(){
   audioInit(); sfx.tick();
@@ -1057,6 +1337,7 @@ try {
   const saved = JSON.parse(localStorage.getItem('bigliettoPers') || 'null');
   if (saved && saved.nome && saved.cognome && saved.dataNascita) personalizzaBiglietto(saved);
 } catch (_){}
+showSection('gioco');
 layout(); addEventListener('resize', layout);
 snowLayout(); addEventListener('resize', snowLayout);
 let last = performance.now(); const t0 = last;
