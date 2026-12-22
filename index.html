@@ -305,6 +305,32 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 @media (max-width:420px){.st-fields{grid-template-columns:1fr}}
 #xs3{padding-top:calc(100px + env(safe-area-inset-top))}
 #giftView{touch-action:pan-y;user-select:text;-webkit-user-select:text}
+/* ---------- biglietto originale: prima schermata del regalo ---------- */
+#openView{position:absolute;inset:0;z-index:15;display:grid;place-items:center;overflow-y:auto;touch-action:pan-y;
+  padding:calc(96px + env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom));
+  opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
+#openView.in{opacity:1;transform:none}
+.openIn{display:grid;justify-items:center;gap:14px;text-align:center}
+.openK{font:600 13px Inter,system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+.openTicket{border:0;background:none;padding:0;cursor:pointer;display:block;border-radius:12px;
+  width:min(94vw,1080px,calc(76dvh * 2.48));box-shadow:0 26px 55px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12);
+  transition:transform .25s ease,box-shadow .25s ease;animation:openPulse 2.4s ease-in-out infinite}
+.openTicket:hover,.openTicket:focus-visible{transform:scale(1.02);outline:none;
+  box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 0 2px rgba(242,195,107,.85),0 0 34px rgba(242,195,107,.3)}
+.openTicket:active{transform:scale(.98)}
+.openTicket img{display:block;width:100%;height:auto;border-radius:12px}
+@keyframes openPulse{0%,100%{box-shadow:0 26px 55px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12),0 0 0 0 rgba(242,195,107,.5)}
+  50%{box-shadow:0 26px 55px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12),0 0 26px 6px rgba(242,195,107,.35)}}
+.openHint{font-size:14px;opacity:.85}
+@media (orientation:portrait) and (max-width:700px){
+  .openIn{position:relative;width:100%;height:100%;display:grid;place-items:center;justify-content:center}
+  .openTicket{width:min(70dvh,1080px);transform:rotate(90deg);animation:none}
+  .openTicket:hover,.openTicket:focus-visible{transform:rotate(90deg) scale(1.02)}
+  .openTicket:active{transform:rotate(90deg) scale(.98)}
+  .openK{position:absolute;left:0;right:0;top:0}
+  .openHint{position:absolute;left:0;right:0;bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.openTicket{animation:none}}
 </style>
 </head>
 <body>
@@ -357,6 +383,17 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
       </svg>
     </button>
   </header>
+
+  <!-- ===== biglietto originale: tocca per aprire il regalo ===== -->
+  <main id="openView" hidden>
+    <div class="openIn">
+      <p class="openK">Il tuo regalo</p>
+      <button class="openTicket" id="openTicket" type="button" aria-label="Tocca il biglietto per aprire il regalo">
+        <img data-ticket src="" alt="Il biglietto originale: Geolier, Napoli è casa tua, Stadio Maradona, giovedì 10 giugno 2027 alle 21:00, curva A superiore A22, fila 21, posto 10">
+      </button>
+      <p class="openHint">Tocca il biglietto per aprire il regalo</p>
+    </div>
+  </main>
 
   <!-- ===== secondo biglietto da personalizzare ===== -->
   <main id="giftView" hidden>
@@ -434,8 +471,8 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
     <p class="s">Completalo per sbloccare il tuo biglietto. Le domande sono facili facili e alla fine c'è una parola in rosso.</p>
     <div class="clue" id="cwClue" aria-live="polite">Tocca una casella o una definizione per iniziare.</div>
     <div class="cwdone" id="cwDone" hidden>
-      <p class="s">Bravissima! Il biglietto è sbloccato.</p>
-      <button class="glass btn gold" id="cwGo">Vai al tuo biglietto</button>
+      <p class="s">Bravissima!</p>
+      <button class="glass btn gold" id="cwGo">Apri il regalo</button>
     </div>
     <div class="cw" id="cw" role="grid" aria-label="Cruciverba"></div>
     <div class="acts"><button class="glass btn" id="cwHint">Aiutino</button></div>
@@ -839,13 +876,27 @@ $('#cwHint').addEventListener('click', () => {
   const x = w.cells.find(y => y.inp.value !== y.ch); if (!x) return;
   cwW = w; x.inp.value = x.ch; cwI = w.cells.indexOf(x); sfx.tick(); cwCheck();
 });
-const xs3 = $('#xs3');
-$('#cwGo').addEventListener('click', () => {
-  sfx.tick(); startMusic(); introOn = false;
-  xmas.classList.add('gone');
+const xs3 = $('#xs3'), openView = $('#openView'), openTicket = $('#openTicket');
+function openGiftForm(){
   giftView.hidden = false;
   setTimeout(() => giftView.classList.add('in'), 30);
   setTimeout(() => fNome.focus({preventScroll:true}), 700);
+}
+$('#cwGo').addEventListener('click', () => {
+  sfx.tick(); startMusic(); introOn = false;
+  xmas.classList.add('gone');
+  openView.hidden = false;
+  setTimeout(() => openView.classList.add('in'), 30);
+});
+openTicket.addEventListener('click', e => {
+  e.stopPropagation();
+  if (openView.hidden) return;
+  sfx.rustle(); sfx.chime();
+  openView.classList.remove('in');
+  setTimeout(() => {
+    openView.hidden = true;
+    openGiftForm();
+  }, reduce ? 0 : 320);
 });
 
 /* ================= secondo biglietto ================= */
