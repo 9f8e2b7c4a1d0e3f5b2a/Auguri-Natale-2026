@@ -330,6 +330,18 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 /* ---------- apertura e regalo ---------- */
 .lb{z-index:80}
 #xs3 h2{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#xs3{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;
+  padding:calc(12px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.cwHeading{display:flex;align-items:center;justify-content:center;gap:10px;flex:none}
+.cwHeading h2{font-size:clamp(24px,6.6vw,42px);line-height:1.1}
+#cwHint{width:38px;height:38px;flex:none}
+#cwHint svg{width:20px;height:20px}
+#xs3 .clue{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#xs3 .cw{gap:2px;margin:0;flex:none}
+#xs3 .clues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;width:min(96vw,600px);
+  padding:0;font-size:clamp(11px,3.15vw,14px);line-height:1.18;flex:none}
+#xs3 .clues h3{font-size:12px;margin:2px 0}
+#xs3 .clues button{padding:3px 0;line-height:1.18}
 #openView{display:block;padding:calc(12px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom))}
 .openIn{margin:0 auto 20px}
 #openView{--ticket-w:min(94vw,1080px,calc(76dvh * 2.48));display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:22px;
@@ -366,6 +378,9 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
   #xs3 .k{display:none}
   #xs3 .cw{--cs:min(8.8vw,3.5dvh,30px)}
 }
+#xs3{padding:calc(12px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));gap:6px}
+#xs3 .clue{width:1px;height:1px;min-height:0;padding:0}
+#xs3 .cw{margin:0}
 </style>
 </head>
 <body>
@@ -494,11 +509,12 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 
   <!-- cruciverba -->
   <div class="xm xs" id="xs3">
-    <p class="k">Prima di tutto, un piccolo gioco</p>
-    <h2>Cruciverba natalizio</h2>
-    <div class="clue" id="cwClue" aria-live="polite">Tocca una casella o una definizione per iniziare.</div>
+    <div class="cwHeading">
+      <h2>Cruciverba natalizio</h2>
+      <button class="glass icon" id="cwHint" type="button" aria-label="Aiutino" title="Aiutino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M8.5 14.5a7 7 0 1 1 7 0c-.9.7-1.5 1.5-1.5 2.5h-4c0-1-.6-1.8-1.5-2.5z"/></svg></button>
+    </div>
+    <div class="clue" id="cwClue" aria-live="polite"></div>
     <div class="cw" id="cw" role="grid" aria-label="Cruciverba"></div>
-    <div class="acts"><button class="glass btn" id="cwHint">Aiutino</button></div>
     <div class="clues" id="cwClues"></div>
   </div>
 </div>
@@ -831,10 +847,24 @@ const cluesEl = $('#cwClues');
 });
 (() => {
   const box = document.createElement('div'), h = document.createElement('h3'); box.className = 'full'; h.textContent = 'Parola conclusiva, in rosso'; box.appendChild(h);
-  const b = document.createElement('button'); b.className = 'locked'; b.textContent = redLocked + ' (' + redW.a.length + ' lettere)'; redW.btn = b;
+  const b = document.createElement('button'); b.className = 'locked'; b.textContent = redW.n + '. ' + redW.q + ' (' + redW.a.length + ')'; redW.btn = b;
   b.addEventListener('click', () => { cwW = redW; const i = redW.cells.findIndex(x => !x.inp.value); cwI = i < 0 ? 0 : i; if (redW.open) redW.cells[cwI].inp.focus(); cwPaint(); });
   box.appendChild(b); cluesEl.appendChild(box);
 })();
+function fitCrossword(){
+  const screen = $('#xs3'), heading = screen.querySelector('.cwHeading'), style = getComputedStyle(screen);
+  const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+  const gap = parseFloat(style.rowGap) || 0;
+  const availableHeight = screen.clientHeight - padding - heading.offsetHeight - cluesEl.offsetHeight - 2 * gap - 18;
+  const availableWidth = screen.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 14;
+  const size = Math.max(14, Math.floor(Math.min(42, availableWidth / 8, availableHeight / 10)));
+  cwGrid.style.setProperty('--cs', size + 'px');
+}
+const crosswordResize = new ResizeObserver(fitCrossword);
+crosswordResize.observe($('#xs3'));
+crosswordResize.observe(cluesEl);
+document.fonts.ready.then(fitCrossword);
+requestAnimationFrame(fitCrossword);
 function cwPaint(){
   Object.values(CWC).forEach(x => x.el.classList.remove('hl', 'on'));
   CWW.forEach(w => w.btn.classList.toggle('act', w === cwW));
