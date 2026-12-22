@@ -336,6 +336,27 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
 /* ---------- apertura e regalo ---------- */
 .lb{z-index:80}
 #xs3 h2{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+/* La finestra chiusa non deve intercettare i tocchi sui comandi sottostanti. */
+.lb:not(.show),.lb:not(.show) *{pointer-events:none;visibility:hidden}
+#cwCluesToggle{display:none}
+@media (max-width:700px){
+  #xs3{padding:calc(58px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));gap:6px;align-content:start}
+  #xs3 h2{font-size:clamp(25px,6.6vw,36px)}
+  #xs3 .k{font-size:12px}
+  #xs3 .s{font-size:clamp(17px,4.7vw,22px);line-height:1.15}
+  #xs3 .clue{min-height:36px;padding:6px 10px;font-size:13px;width:min(94vw,440px)}
+  #xs3 .cw{--cs:min(8.8vw,3.8dvh,34px);gap:2px;margin:2px 0}
+  #xs3 .cell .n{font-size:7px;left:2px;top:1px}
+  #xs3 .cell input{font-size:16px}
+  #xs3 .btn{min-height:38px}
+  #cwCluesToggle{display:inline-flex}
+  #cwCluesToggle[aria-expanded="false"] + .clues{display:none}
+}
+@media (max-width:700px) and (max-height:560px){
+  #xs3{padding-top:calc(48px + env(safe-area-inset-top));gap:4px}
+  #xs3 .k{display:none}
+  #xs3 .cw{--cs:min(8.8vw,3.5dvh,30px)}
+}
 </style>
 </head>
 <body>
@@ -490,6 +511,7 @@ document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("i
     </div>
     <div class="cw" id="cw" role="grid" aria-label="Cruciverba"></div>
     <div class="acts"><button class="glass btn" id="cwHint">Aiutino</button></div>
+    <button class="glass btn" id="cwCluesToggle" type="button" aria-expanded="false" aria-controls="cwClues">Mostra le definizioni</button>
     <div class="clues" id="cwClues"></div>
   </div>
 </div>
@@ -823,6 +845,12 @@ for (let r = 0; r < 10; r++) for (let c = 0; c < 8; c++){
   });
 }
 const cluesEl = $('#cwClues');
+const cluesToggle = $('#cwCluesToggle');
+cluesToggle.addEventListener('click', () => {
+  const expanded = cluesToggle.getAttribute('aria-expanded') !== 'true';
+  cluesToggle.setAttribute('aria-expanded', String(expanded));
+  cluesToggle.textContent = expanded ? 'Nascondi le definizioni' : 'Mostra le definizioni';
+});
 [['o', 'Orizzontali'], ['v', 'Verticali']].forEach(([d, t]) => {
   const box = document.createElement('div'), h = document.createElement('h3'); h.textContent = t; box.appendChild(h);
   CWW.filter(w => w.d === d && !w.red).forEach(w => {
@@ -1000,8 +1028,10 @@ function renderView(id){
   xmas.classList.add('gone');
   introOn = false;
   const el = document.getElementById(id);
-  setTimeout(() => el.classList.add('in'), 30);
-  if (id === 'giftView') setTimeout(() => { if (!fNome.disabled) fNome.focus({ preventScroll: true }); }, 650);
+  setTimeout(() => { if (!el.hidden) el.classList.add('in'); }, 30);
+  if (id === 'giftView' && matchMedia('(pointer: fine)').matches) setTimeout(() => {
+    if (!el.hidden && !fNome.disabled) fNome.focus({ preventScroll: true });
+  }, 650);
 }
 function showView(id, fromHistory){
   if (!fromHistory){
